@@ -10,16 +10,31 @@ export function PruneLogo({ size = 24 }: { size?: number }): ReactElement {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect x="6" y="6" width="116" height="116" rx="26" fill="#0F172A" stroke="#334155" strokeWidth="3" />
-      <line x1="38" y1="32" x2="38" y2="94" stroke="#A78BFA" strokeWidth="10" strokeLinecap="round" />
-      <line x1="86" y1="40" x2="38" y2="76" stroke="#34D399" strokeWidth="10" strokeLinecap="round" />
-      <line x1="62" y1="30" x2="96" y2="66" stroke="#F8FAFC" strokeWidth="6" strokeLinecap="round" opacity="0.92" />
-      <circle cx="38" cy="32" r="10.5" fill="#A78BFA" />
-      <circle cx="38" cy="32" r="4.5" fill="#0F172A" />
-      <circle cx="38" cy="94" r="10.5" fill="#A78BFA" />
-      <circle cx="38" cy="94" r="4.5" fill="#0F172A" />
-      <circle cx="86" cy="40" r="10.5" fill="#34D399" />
-      <circle cx="86" cy="40" r="4.5" fill="#0F172A" />
+      <rect x="6" y="6" width="116" height="116" rx="28" fill="#0B1120" stroke="#1E293B" strokeWidth="2" />
+
+      {/* Curved merge branch */}
+      <path
+        d="M42 34 H64 C76 34 84 42 84 54 V92"
+        stroke="#8B5CF6"
+        strokeWidth="12"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Clean diagonal prune cut across the branch */}
+      <line x1="68" y1="74" x2="98" y2="48" stroke="#0B1120" strokeWidth="13" strokeLinecap="butt" />
+      <line x1="70" y1="72" x2="96" y2="49" stroke="#A78BFA" strokeWidth="6" strokeLinecap="round" />
+
+      {/* Right merge node */}
+      <circle cx="84" cy="92" r="14" fill="#8B5CF6" />
+      <circle cx="84" cy="92" r="6.5" fill="#0B1120" />
+
+      {/* Main emerald trunk */}
+      <line x1="42" y1="34" x2="42" y2="92" stroke="#10B981" strokeWidth="12" strokeLinecap="round" />
+      <circle cx="42" cy="34" r="14" fill="#10B981" />
+      <circle cx="42" cy="34" r="6.5" fill="#0B1120" />
+      <circle cx="42" cy="92" r="14" fill="#10B981" />
+      <circle cx="42" cy="92" r="6.5" fill="#0B1120" />
     </svg>
   );
 }

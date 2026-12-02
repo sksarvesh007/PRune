@@ -1,6 +1,6 @@
 {
   "name": "prune-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "PRune — Automatically prune your merged GitHub Pull Request tabs.",
   "license": "MIT",
   "author": "sksarvesh007",

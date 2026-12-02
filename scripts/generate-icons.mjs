@@ -24,7 +24,7 @@ function makeChunk(type, data) {
   return Buffer.concat([len, typeBuf, data, crcBuf]);
 }
 
-function encodePng(width, height, rgba) {
+export function encodePng(width, height, rgba) {
   const raw = Buffer.alloc((width * 4 + 1) * height);
   for (let y = 0; y < height; y++) {
     const rowStart = y * (width * 4 + 1);
@@ -34,8 +34,8 @@ function encodePng(width, height, rgba) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   ihdr[10] = 0;
   ihdr[11] = 0;
   ihdr[12] = 0;
@@ -57,6 +57,17 @@ function distToSegment(px, py, x1, y1, x2, y2) {
   if (lenSq === 0) return Math.hypot(px - x1, py - y1);
   const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function distToQuarterArc(px, py, cx, cy, r) {
+  // Arc in top-right quadrant: x >= cx, y <= cy
+  if (px >= cx && py <= cy) {
+    return Math.abs(Math.hypot(px - cx, py - cy) - r);
+  }
+  if (px < cx && py <= cy) {
+    return Math.hypot(px - cx, py - (cy - r));
+  }
+  return Math.hypot(px - (cx + r), py - cy);
 }
 
 function roundedRectSdf(x, y, cx, cy, hw, hh, r) {
@@ -88,47 +99,55 @@ function renderIcon(size) {
       const py = (y + 0.5) / s;
       const idx = (y * size + x) * 4;
 
-      // Dark slate rounded square background
-      const bgDist = roundedRectSdf(px, py, 64, 64, 58, 58, 26);
+      // Deep obsidian-slate squircle background (#0B1120)
+      const bgDist = roundedRectSdf(px, py, 64, 64, 58, 58, 28);
       const bgAlpha = Math.max(0, Math.min(1, 0.5 - bgDist * s));
-      if (bgAlpha > 0) {
-        blendPixel(buf, idx, 15, 23, 42, bgAlpha);
+      if (bgAlpha <= 0) continue;
+      blendPixel(buf, idx, 11, 17, 32, bgAlpha);
+
+      // Subtle inner border (#1E293B)
+      const borderDist = Math.abs(bgDist + 1.2);
+      const borderAlpha = Math.max(0, Math.min(1, (1.1 - borderDist) * s)) * 0.8;
+      if (borderAlpha > 0) {
+        blendPixel(buf, idx, 30, 41, 59, borderAlpha);
       }
 
-      // Subtle inner border
-      const borderDist = Math.abs(bgDist + 1.5);
-      const borderAlpha = Math.max(0, Math.min(1, (1.2 - borderDist) * s)) * 0.35;
-      if (borderAlpha > 0 && bgAlpha > 0) {
-        blendPixel(buf, idx, 148, 163, 184, borderAlpha);
-      }
-
-      // Left trunk line (vertical)
-      const trunkDist = distToSegment(px, py, 38, 32, 38, 96);
-      const strokeHalf = 5.5;
-      const trunkAlpha = Math.max(0, Math.min(1, (strokeHalf - trunkDist) * s));
-      if (trunkAlpha > 0) {
-        blendPixel(buf, idx, 167, 139, 250, trunkAlpha); // GitHub merged purple #a78bfa
-      }
-
-      // Curved/angled merge branch from right node (88, 42) into trunk (38, 86)
-      const branchDist = distToSegment(px, py, 86, 42, 38, 76);
-      const branchAlpha = Math.max(0, Math.min(1, (strokeHalf - branchDist) * s));
+      // Curved violet merge branch: (42, 34) -> (64, 34) -> arc(64, 54, r=20) -> (84, 54) -> (84, 92)
+      const hSeg = distToSegment(px, py, 42, 34, 64, 34);
+      const arcSeg = distToQuarterArc(px, py, 64, 54, 20);
+      const vSeg = distToSegment(px, py, 84, 54, 84, 92);
+      const branchDist = Math.min(hSeg, arcSeg, vSeg);
+      const branchAlpha = Math.max(0, Math.min(1, (6.0 - branchDist) * s));
       if (branchAlpha > 0) {
-        blendPixel(buf, idx, 52, 211, 153, branchAlpha); // Emerald prune accent #34d399
+        blendPixel(buf, idx, 139, 92, 246, branchAlpha); // #8B5CF6
       }
 
-      // Clean prune cut slash across branch (emerald-white highlight)
-      const cutDist = distToSegment(px, py, 62, 30, 96, 66);
-      const cutAlpha = Math.max(0, Math.min(1, (3.2 - cutDist) * s)) * 0.9;
-      if (cutAlpha > 0) {
-        blendPixel(buf, idx, 248, 250, 252, cutAlpha);
+      // Clean diagonal prune cut gap (#0B1120)
+      const gapDist = distToSegment(px, py, 68, 74, 98, 48);
+      const gapAlpha = Math.max(0, Math.min(1, (6.5 - gapDist) * s));
+      if (gapAlpha > 0) {
+        blendPixel(buf, idx, 11, 17, 32, gapAlpha);
       }
 
-      // Nodes: top-left, bottom-left, top-right
+      // Crisp prune slash highlight (#A78BFA)
+      const slashDist = distToSegment(px, py, 70, 72, 96, 49);
+      const slashAlpha = Math.max(0, Math.min(1, (3.0 - slashDist) * s));
+      if (slashAlpha > 0) {
+        blendPixel(buf, idx, 167, 139, 250, slashAlpha);
+      }
+
+      // Emerald main trunk (#10B981)
+      const trunkDist = distToSegment(px, py, 42, 34, 42, 92);
+      const trunkAlpha = Math.max(0, Math.min(1, (6.0 - trunkDist) * s));
+      if (trunkAlpha > 0) {
+        blendPixel(buf, idx, 16, 185, 129, trunkAlpha);
+      }
+
+      // Hollow node rings
       const nodes = [
-        { cx: 38, cy: 32, r: 10.5, rgb: [167, 139, 250] },
-        { cx: 38, cy: 94, r: 10.5, rgb: [167, 139, 250] },
-        { cx: 86, cy: 40, r: 10.5, rgb: [52, 211, 153] },
+        { cx: 42, cy: 34, r: 14, inner: 6.5, rgb: [16, 185, 129] },
+        { cx: 42, cy: 92, r: 14, inner: 6.5, rgb: [16, 185, 129] },
+        { cx: 84, cy: 92, r: 14, inner: 6.5, rgb: [139, 92, 246] },
       ];
       for (const node of nodes) {
         const d = Math.hypot(px - node.cx, py - node.cy);
@@ -136,9 +155,9 @@ function renderIcon(size) {
         if (outerA > 0) {
           blendPixel(buf, idx, node.rgb[0], node.rgb[1], node.rgb[2], outerA);
         }
-        const innerA = Math.max(0, Math.min(1, (node.r * 0.45 - d) * s));
+        const innerA = Math.max(0, Math.min(1, (node.inner - d) * s));
         if (innerA > 0) {
-          blendPixel(buf, idx, 15, 23, 42, innerA);
+          blendPixel(buf, idx, 11, 17, 32, innerA);
         }
       }
     }

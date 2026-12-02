@@ -5,6 +5,14 @@ All notable changes to **PRune** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-03
+
+### Changed
+- Refined minimalist curved-branch and prune-slash logo across extension icons (`16x16`, `32x32`, `48x48`, `128x128`) and UI components.
+
+### Added
+- Chrome Web Store submission kit under `store/` (`icon-128.png`, `promo-tile-440x280.png`, `screenshot-popup-1280x800.png`, and `CHROME_WEB_STORE.md`).
+
 ## [1.0.0] - 2026-12-03
 
 ### Added
