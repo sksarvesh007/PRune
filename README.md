@@ -1,8 +1,24 @@
-# PRune
+<p align="center">
+  <img src="store/icon-128.png" width="88" height="88" alt="PRune minimalist logo" />
+</p>
 
-**Automatically prune your merged GitHub Pull Request tabs.**
+<h1 align="center">PRune</h1>
+
+<p align="center">
+  <strong>Automatically prune your merged GitHub Pull Request tabs.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sksarvesh007/PRune/releases/tag/v1.0.1">Release v1.0.1</a> ·
+  <a href="LICENSE">MIT License</a> ·
+  <a href="store/CHROME_WEB_STORE.md">Chrome Web Store Kit</a>
+</p>
 
 PRune is a lightweight, client-side, cross-browser extension that detects GitHub Pull Request tabs whose PRs have been merged and closes them automatically — keeping your browser uncluttered without touching open PRs, closed-but-unmerged PRs, or unrelated tabs.
+
+<p align="center">
+  <img src="store/screenshot-popup-1280x800.png" alt="PRune extension popup and overview" width="100%" />
+</p>
 
 ---
 
