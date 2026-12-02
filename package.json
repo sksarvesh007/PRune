@@ -1,0 +1,76 @@
+{
+  "name": "prune-extension",
+  "version": "1.0.0",
+  "description": "PRune — Automatically prune your merged GitHub Pull Request tabs.",
+  "license": "MIT",
+  "author": "sksarvesh007",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sksarvesh007/PRune.git"
+  },
+  "keywords": [
+    "browser-extension",
+    "chrome-extension",
+    "firefox-extension",
+    "github",
+    "pull-requests",
+    "productivity",
+    "manifest-v3",
+    "typescript"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "scripts": {
+    "dev": "node scripts/build.mjs --target=chromium --watch",
+    "dev:firefox": "node scripts/build.mjs --target=firefox --watch",
+    "build": "node scripts/build.mjs --all",
+    "build:chromium": "node scripts/build.mjs --target=chromium",
+    "build:firefox": "node scripts/build.mjs --target=firefox",
+    "build:test": "node scripts/build.mjs --all --test-mode",
+    "package": "node scripts/package.mjs",
+    "version:sync": "node scripts/sync-version.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests scripts playwright.config.ts vitest.config.ts",
+    "lint:firefox": "web-ext lint --source-dir=dist/firefox",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:chromium": "playwright test --project=chromium",
+    "test:e2e:firefox": "playwright test --project=firefox",
+    "verify": "pnpm typecheck && pnpm lint && pnpm build && pnpm lint:firefox && pnpm test && pnpm test:e2e"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "webextension-polyfill": "^0.12.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.24.0",
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.14.1",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/webextension-polyfill": "^0.12.5",
+    "@vitejs/plugin-react": "^4.4.1",
+    "@vitest/coverage-v8": "^3.1.1",
+    "eslint": "^9.24.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "jsdom": "^26.1.0",
+    "jszip": "^3.10.1",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.30.1",
+    "vite": "^6.3.2",
+    "vitest": "^3.1.1",
+    "web-ext": "^8.6.0"
+  }
+}
